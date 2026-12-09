@@ -1,7 +1,7 @@
 using UnityEngine;
 
 [DisallowMultipleComponent]
-[RequireComponent(typeof(RoleBasicData), typeof(Rigidbody2D))]
+[RequireComponent(typeof(RoleBasicData), typeof(Rigidbody2D), typeof(DiverStateMachine))]
 [DefaultExecutionOrder(-20)]
 public sealed class DiverMovement : MonoBehaviour
 {

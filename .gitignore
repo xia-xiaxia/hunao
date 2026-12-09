@@ -97,3 +97,11 @@ InitTestScene*.unity*
 
 # Auto-generated scenes by play mode tests
 /[Aa]ssets/[Ii]nit[Tt]est[Ss]cene*.unity*
+# Local map sources and pictures
+/Assets/Map Editor/pictures/
+/Assets/Map Editor/pictures.meta
+/Assets/Map Editor/maps/*
+!/Assets/Map Editor/maps/*.prefab
+!/Assets/Map Editor/maps/*.prefab.meta
+!/Assets/Map Editor/maps/*.geometry.asset
+!/Assets/Map Editor/maps/*.geometry.asset.meta
