@@ -9,6 +9,40 @@ namespace MapEditor
         [SerializeField, HideInInspector] private WaterwayMapData map;
         public WaterwayMapData EmbeddedMap => map;
 
+        private static readonly int CaveSurface = Shader.PropertyToID("_CaveSurface");
+
+        private MeshRenderer soilRenderer;
+        private MeshRenderer specialWallRenderer;
+
+        private void Awake()
+        {
+            // 地图导出器用固定名称保存四种渲染层。只给岩壁层设置表面光照。
+            var properties = new MaterialPropertyBlock();
+            soilRenderer = SetRockLighting("Soil", properties);
+            specialWallRenderer = SetRockLighting("Special Walls", properties);
+        }
+
+        private MeshRenderer SetRockLighting(string layerName, MaterialPropertyBlock properties)
+        {
+            var layer = transform.Find(layerName);
+            if (layer == null || !layer.TryGetComponent(out MeshRenderer renderer))
+                return null;
+
+            renderer.GetPropertyBlock(properties);
+            properties.SetFloat(CaveSurface, 1f);
+            renderer.SetPropertyBlock(properties);
+            return renderer;
+        }
+
+        internal Color GetWallReflectionColor(Collider2D wall)
+        {
+            MeshRenderer renderer = wall.transform == transform || specialWallRenderer == null
+                ? soilRenderer : specialWallRenderer;
+            Material material = renderer != null ? renderer.sharedMaterial : null;
+            return material != null && material.HasProperty("_Color")
+                ? material.color : new Color(0.65f, 0.57f, 0.48f);
+        }
+
         /// <summary>查询世界坐标对应的区域类型。</summary>
         public WaterwayRegionKind GetRegion(Vector2 worldPosition)
         {

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34cbc8fa56df4b668cb9cc41b394b052, type: 3}
+  m_Name: New Player Lighting
+  m_EditorClassIdentifier:
+  ambientColor: {r: 0.54, g: 0.71, b: 0.84, a: 1}
+  entranceBrightness: 0.7
+  deepAmbientBrightness: 0.008
+  depthHalfDistance: 28
+  entranceHalfDistance: 36
+  headlampIntensity: 1.05
+  headlampRange: 8
+  headlampAttenuation: 0.29
+  wallReflectivity: 0.24
+  reflectionRange: 3.5

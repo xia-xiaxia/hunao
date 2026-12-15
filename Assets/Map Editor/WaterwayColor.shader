@@ -4,6 +4,7 @@ Shader "Map Editor/Waterway Color"
     {
         _Color ("Color", Color) = (1, 1, 1, 1)
         _MainTex ("Texture", 2D) = "white" {}
+        [Enum(Water,0,Rock,1)] _CaveSurface ("Cave Light Surface", Float) = 0
         [HideInInspector] _EdgeDistance ("Edge Distance", 2D) = "white" {}
         [HideInInspector] _MaskChannel ("Mask Channel", Float) = -1
         [HideInInspector] _SmoothEdges ("Smooth Edges", Float) = 1
@@ -38,6 +39,17 @@ Shader "Map Editor/Waterway Color"
             float _DistanceMode;
             float4 _MapSize;
             half4 _Color;
+            float _CaveSurface;
+            float _CaveLightingEnabled;
+            float4x4 _CaveLightViewProjection;
+            sampler2D _CaveWaterLight;
+            sampler2D _CaveWallLight;
+            half4 _CaveAmbient;
+            float4 _CaveAmbientFalloff;
+            float4 _CaveAmbientEntrance;
+            sampler2D _CaveEntranceRoute;
+            float4x4 _CaveWorldToRouteUV;
+            half4 _CaveLightResponse;
             half4 _WaterColor;
             half4 _SoilColor;
             half4 _WallColor;
@@ -53,6 +65,9 @@ Shader "Map Editor/Waterway Color"
             {
                 float4 vertex : SV_POSITION;
                 float2 uv : TEXCOORD0;
+                float4 lightPosition : TEXCOORD1;
+                float3 worldPosition : TEXCOORD2;
+                float2 routeUV : TEXCOORD3;
             };
 
             VertexOutput Vertex(VertexInput input)
@@ -60,6 +75,10 @@ Shader "Map Editor/Waterway Color"
                 VertexOutput output;
                 output.vertex = UnityObjectToClipPos(input.vertex);
                 output.uv = input.uv;
+                float4 world = mul(unity_ObjectToWorld, input.vertex);
+                output.lightPosition = mul(_CaveLightViewProjection, world);
+                output.worldPosition = world.xyz;
+                output.routeUV = mul(_CaveWorldToRouteUV, world).xy;
                 return output;
             }
 
@@ -82,11 +101,58 @@ Shader "Map Editor/Waterway Color"
                 return TRANSFORM_TEX(uv, _MainTex);
             }
 
+            half3 CalculateAmbient(VertexOutput input)
+            {
+                float depth = max(0.0, _CaveAmbientFalloff.x - input.worldPosition.y);
+                float route = 0.0;
+                float connected = 1.0;
+                if (_CaveAmbientFalloff.z > 0.0)
+                {
+                    route = distance(input.worldPosition.xy, _CaveAmbientEntrance.xy);
+                    if (_CaveAmbientEntrance.z > 0.0 &&
+                        all(input.routeUV >= 0.0) && all(input.routeUV <= 1.0))
+                    {
+                        float3 field = tex2D(_CaveEntranceRoute, input.routeUV).rgb;
+                        route = dot(field.rg, float2(256.0, 1.0) / 257.0) * _CaveAmbientEntrance.z;
+                        connected = field.b;
+                    }
+                }
+
+                float relativeDepth = depth - _CaveAmbientEntrance.w;
+                float falloff = dot(float2(relativeDepth, route), _CaveAmbientFalloff.yz);
+                float transmission = exp2(min(-falloff, 16.0)) * connected;
+                return _CaveAmbient.rgb * saturate(_CaveAmbientFalloff.w + _CaveAmbient.a * transmission);
+            }
+
+            half4 ApplyCaveLight(half4 color, VertexOutput input)
+            {
+                if (_CaveLightingEnabled < 0.5)
+                    return color;
+
+                half3 ambient = CalculateAmbient(input);
+                float2 uv = 0.5 + 0.5 * input.lightPosition.xy / input.lightPosition.w;
+                #if UNITY_UV_STARTS_AT_TOP
+                    uv.y = 1.0 - uv.y;
+                #endif
+
+                if (_CaveSurface > 0.5)
+                {
+                    half3 light = tex2D(_CaveWallLight, uv).rgb * _CaveLightResponse.y;
+                    color.rgb *= ambient + light;
+                }
+                else
+                {
+                    half3 light = tex2D(_CaveWaterLight, uv).rgb * _CaveLightResponse.x;
+                    color.rgb = color.rgb * ambient + light;
+                }
+                return color;
+            }
+
             half4 Fragment(VertexOutput input) : SV_Target
             {
                 // 水面及未烘焙遮罩的旧材质，继续使用原有纹理和颜色。
                 if (_MaskChannel > -1.5 && _MaskChannel < -0.5)
-                    return tex2D(_MainTex, TextureUV(input.uv)) * _Color;
+                    return ApplyCaveLight(tex2D(_MainTex, TextureUV(input.uv)) * _Color, input);
 
                 float3 distanceSample = tex2D(_EdgeDistance, input.uv).rgb;
                 if (_MaskChannel < -0.5)
@@ -101,7 +167,7 @@ Shader "Map Editor/Waterway Color"
                     : _MaskChannel < 1.5 ? distanceSample.g : distanceSample.b;
                 half4 result = tex2D(_MainTex, TextureUV(input.uv)) * _Color;
                 result.a *= Coverage(encodedDistance);
-                return result;
+                return ApplyCaveLight(result, input);
             }
             ENDCG
         }

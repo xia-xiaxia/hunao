@@ -569,6 +569,7 @@ GameObject:
   - component: {fileID: 948710496}
   - component: {fileID: 948710501}
   - component: {fileID: 948710502}
+  - component: {fileID: 948710503}
   m_Layer: 0
   m_Name: player
   m_TagString: Untagged
@@ -770,6 +771,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ef4995df1dc24969ac8143d011794760, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &948710503
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 948710493}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21ac051f669a42d9a71b60427ef57972, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  lightingProfile: {fileID: 11400000, guid: 9ceb045628e9419ca8bea6a0c823d3f8, type: 2}
+  localOffset: {x: 0, y: 0.15}
+  toggleKey: 102
+  startsOn: 1
+  lightColor: {r: 0.82, g: 0.95, b: 1, a: 1}
+  intensity: 1.05
+  range: 8
+  outerAngle: 82
+  hotspotAngle: 28
+  attenuation: 0.29
+  rayCount: 96
+  wallLightWidth: 0.45
+  wallReflectivity: 0.24
+  reflectionRange: 3.5
 --- !u!1 &1052706857
 GameObject:
   m_ObjectHideFlags: 0
@@ -783,6 +810,7 @@ GameObject:
   - component: {fileID: 1052706858}
   - component: {fileID: 1052706862}
   - component: {fileID: 1052706861}
+  - component: {fileID: 1052706863}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -807,8 +835,8 @@ Camera:
   m_GameObject: {fileID: 1052706857}
   m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0.016, g: 0.027, b: 0.043, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -922,6 +950,42 @@ MonoBehaviour:
     mipBias: 0
     varianceClampScale: 0.9
     contrastAdaptiveSharpening: 0
+--- !u!114 &1052706863
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1052706857}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e02aeb3342f243769a2fa7444f75a7ba, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  lightingProfile: {fileID: 11400000, guid: 9ceb045628e9419ca8bea6a0c823d3f8, type: 2}
+  lightBufferShader: {fileID: 4800000, guid: 0a46646dffba441dad587c843bb7c5db, type: 3}
+  ambientColor: {r: 0.54, g: 0.71, b: 0.84, a: 1}
+  ambientIntensity: 0.36
+  minimumAmbientIntensity: 0.022
+  waterSurfaceY: 120.46
+  depthHalfDistance: 34
+  entrancePosition: {x: 14, y: 109}
+  entranceHalfDistance: 54
+  ambientMap: {fileID: 1052706864}
+  resolutionScale: 0.75
+  scatteringStrength: 0.6
+  wallStrength: 1.8
+--- !u!114 &1052706864 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 452935201771353161, guid: 0170ab1a1caa1ce4bb3aa9268a39fc29, type: 3}
+  m_PrefabInstance: {fileID: 867719755}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f3113ca762a608419d6ec354d9107cf, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!1 &1096109185
 GameObject:
   m_ObjectHideFlags: 0
